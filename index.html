@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Values of Body Parts | Survey</title>
+  <style>
+    :root { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1f2937; background: #f7f8fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    main { width: min(100%, 520px); background: #fff; border: 1px solid #e7eaf0; border-radius: 20px; padding: clamp(24px, 5vw, 42px); box-shadow: 0 20px 65px rgba(20,35,65,.055); }
+    .eyebrow { font-weight: 750; font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: #5d7398; margin: 0 0 16px; }
+    h1 { letter-spacing: -.035em; line-height: 1.12; font-size: clamp(28px, 5.5vw, 38px); margin: 0 0 12px; }
+    p { color: #657184; line-height: 1.55; margin: 0 0 27px; font-size: 15px; }
+    .section-label { display: block; font-size: 13px; font-weight: 650; margin-bottom: 12px; }
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+    .language { appearance: none; cursor: pointer; border: 1.5px solid #d9dfe9; padding: 19px 12px; background: #fff; border-radius: 12px; font-size: 15px; font-weight: 650; color: #243144; transition: .15s; }
+    .language:hover { border-color: #8b9cb9; background: #f8fafd; }
+    .language[aria-pressed="true"] { border-color: #395d9d; background: #f0f5ff; color: #274e91; box-shadow: inset 0 0 0 1px #395d9d; }
+    .primary { cursor: pointer; border: 0; background: #274f90; color: white; font-weight: 700; font-size: 15px; padding: 16px 22px; border-radius: 12px; width: 100%; }
+    .primary:hover:not(:disabled) { background: #1f427e; }
+    .primary:disabled { opacity: .4; cursor: not-allowed; }
+    .result { text-align: center; padding: 10px 0 0; }
+    .result-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: #738196; }
+    .result h2 { font-size: 30px; margin: 12px 0 7px; letter-spacing: -.03em; }
+    .result p { margin-bottom: 24px; }
+    .ghost { cursor: pointer; border: 1px solid #d9dfe9; color: #415572; background: #fff; font-size: 13px; font-weight: 650; border-radius: 10px; padding: 11px 17px; }
+    .ghost:hover { background: #f6f8fb; }
+    .footer { font-size: 11px; color: #9aa5b5; text-align: center; margin-top: 27px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="welcome">
+      <div class="eyebrow">Values of Body Parts · Kazakhstan</div>
+      <h1>Welcome to the study</h1>
+      <p>Please select the language in which you would like to complete the survey.</p>
+      <span class="section-label">Survey language</span>
+      <div class="choices" role="group" aria-label="Survey language">
+        <button class="language" type="button" data-language="ru" aria-pressed="false">Русский</button>
+        <button class="language" type="button" data-language="kk" aria-pressed="false">Қазақша</button>
+      </div>
+      <button id="start" class="primary" type="button" disabled>Continue</button>
+    </div>
+    <div id="assigned" class="result" hidden aria-live="polite">
+      <div class="eyebrow">Values of Body Parts · Kazakhstan</div>
+      <span class="result-label">Assigned survey</span>
+      <h2 id="condition"></h2>
+      <p id="language"></p>
+      <button id="again" class="ghost" type="button">New test assignment</button>
+    </div>
+    <div class="footer">Study website · Demonstration</div>
+  </main>
+  <script>
+    // Demonstration only: allocation state is browser-local, not shared across visitors.
+    const CONDITIONS = ["Difficulty", "Their Anger", "Lawmaker"];
+    const KEY = "body-parts-daniel-demo-v1";
+    let selected = null;
+    const buttons = [...document.querySelectorAll(".language")];
+    const start = document.querySelector("#start");
+    buttons.forEach(button => button.addEventListener("click", () => {
+      selected = button.dataset.language;
+      buttons.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+      start.disabled = false;
+    }));
+    function randomInt(max) {
+      const values = new Uint32Array(1);
+      crypto.getRandomValues(values);
+      return values[0] % max;
+    }
+    function shuffle(items) {
+      const a = [...items];
+      for (let i = a.length - 1; i > 0; --i) {
+        const j = randomInt(i + 1);
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function nextAssignment(language) {
+      let state;
+      try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); }
+      catch { state = {}; }
+      if (!Array.isArray(state[language]) || !state[language].length) {
+        // Randomized block sizes of 3 or 6: equal allocation inside each block.
+        const size = randomInt(2) ? 3 : 6;
+        state[language] = shuffle(CONDITIONS.flatMap(c => Array(size / 3).fill(c)));
+      }
+      const condition = state[language].shift();
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+      return condition;
+    }
+    start.addEventListener("click", () => {
+      if (!selected) return;
+      const condition = nextAssignment(selected);
+      document.querySelector("#condition").textContent = condition;
+      document.querySelector("#language").textContent = selected === "ru" ? "Russian-language survey" : "Kazakh-language survey";
+      document.querySelector("#welcome").hidden = true;
+      document.querySelector("#assigned").hidden = false;
+    });
+    document.querySelector("#again").addEventListener("click", () => {
+      document.querySelector("#assigned").hidden = true;
+      document.querySelector("#welcome").hidden = false;
+      selected = null;
+      start.disabled = true;
+      buttons.forEach(b => b.setAttribute("aria-pressed", "false"));
+    });
+  </script>
+</body>
+</html>
