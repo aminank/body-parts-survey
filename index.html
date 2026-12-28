@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Дене мүшелерінің құндылығы | Ценность частей тела</title>
+  <style>
+    :root { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1f2937; background: #f7f8fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    main { width: min(100%, 520px); background: #fff; border: 1px solid #e7eaf0; border-radius: 20px; padding: clamp(24px, 5vw, 42px); box-shadow: 0 20px 65px rgba(20,35,65,.055); }
+    .eyebrow { font-weight: 750; font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: #5d7398; margin: 0 0 16px; }
+    h1, h2 { letter-spacing: -.02em; line-height: 1.2; font-size: clamp(22px, 5vw, 27px); margin: 0 0 8px; }
+    p { color: #657184; line-height: 1.55; margin: 0 0 24px; font-size: 15px; }
+    .section-label { display: block; font-size: 13px; font-weight: 650; margin-bottom: 12px; }
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+    .language { appearance: none; cursor: pointer; border: 1.5px solid #d9dfe9; padding: 19px 12px; background: #fff; border-radius: 12px; font-size: 15px; font-weight: 650; color: #243144; transition: .15s; }
+    .language:hover { border-color: #8b9cb9; background: #f8fafd; }
+    .language[aria-pressed="true"] { border-color: #395d9d; background: #f0f5ff; color: #274e91; box-shadow: inset 0 0 0 1px #395d9d; }
+    .primary { cursor: pointer; border: 0; background: #274f90; color: white; font-weight: 700; font-size: 15px; padding: 16px 22px; border-radius: 12px; width: 100%; }
+    .primary:hover:not(:disabled) { background: #1f427e; }
+    .primary:disabled { opacity: .4; cursor: not-allowed; }
+    .footer { font-size: 11px; color: #9aa5b5; text-align: center; margin-top: 27px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="welcome">
+      <div class="eyebrow">Values of Body Parts · Kazakhstan</div>
+      <h1>Зерттеуге қош келдіңіз!</h1>
+      <p>Сауалнаманы қай тілде толтырғыңыз келетінін таңдаңыз.</p>
+      <div lang="ru">
+        <h2>Добро пожаловать в исследование!</h2>
+        <p>Выберите язык, на котором хотите пройти опрос.</p>
+      </div>
+      <span class="section-label">Сауалнама тілі / <span lang="ru">Язык опроса</span></span>
+      <div class="choices" role="group" aria-label="Сауалнама тілі / Язык опроса">
+        <button class="language" type="button" data-language="kk" aria-pressed="false">Қазақша</button>
+        <button class="language" type="button" data-language="ru" lang="ru" aria-pressed="false">Русский</button>
+      </div>
+      <button id="start" class="primary" type="button" disabled>Жалғастыру / Продолжить</button>
+    </div>
+    <div class="footer">Зерттеу сайты / <span lang="ru">Сайт исследования</span></div>
+  </main>
+  <script>
+    // Order: Difficulty, Their Anger, Lawmaker. The page stores and collects nothing.
+    const SURVEY_URLS = {
+      ru: [
+        "https://docs.google.com/forms/d/e/1FAIpQLScyFC3Ix7ohK9GF3DQBvB9b-v4qJK9PRTub5DJVfAGQ-BASOQ/viewform",
+        "https://docs.google.com/forms/d/e/1FAIpQLSdxdgzOVSpWOZhlVSZK0LRI8QKf7OFmOsBr666dyoRgd2dwhg/viewform",
+        "https://docs.google.com/forms/d/e/1FAIpQLSe0Kq0lvwS_Yq7ALJm3rNVHgrh4-kY0QCTun_BBS_quJ3JKOg/viewform"
+      ],
+      kk: [
+        "https://docs.google.com/forms/d/e/1FAIpQLSdKxOzmHGt360T_FEnTYMnWQ-PvzL0vgk7fXJ575POHGKNalQ/viewform",
+        "https://docs.google.com/forms/d/e/1FAIpQLSc7P2F3oT4jVyJNvyT1yHHtDT4wgP_VHHr1P6g8ejGLJc0E_g/viewform",
+        "https://docs.google.com/forms/d/e/1FAIpQLSevRteKWYb2RYcLa3sDr8r3lNl7Z6pAWspS7MNaz47lBvOgZQ/viewform"
+      ]
+    };
+    let selected = null;
+    const buttons = [...document.querySelectorAll(".language")];
+    const start = document.querySelector("#start");
+    buttons.forEach(button => button.addEventListener("click", () => {
+      selected = button.dataset.language;
+      buttons.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+      start.disabled = false;
+      start.textContent = selected === "kk" ? "Жалғастыру" : "Продолжить";
+    }));
+    // Simple randomization: each condition has probability 1/3.
+    function randomCondition() {
+      const values = new Uint8Array(1);
+      do { crypto.getRandomValues(values); } while (values[0] >= 255);
+      return values[0] % 3;
+    }
+    start.addEventListener("click", () => {
+      if (selected) window.location.assign(SURVEY_URLS[selected][randomCondition()]);
+    });
+  </script>
+</body>
+</html>
